@@ -44,7 +44,8 @@ improves the map for the next traveller.
 > public. Nobody reads the city fast enough to warn anyone in time. Agents can.
 
 Built for **AppQuest 2.0**, the Applink innovation hackathon run with hSenid Mobile
-and Banglalink, in the *Smart Cities, Mobility & IoT* category. See
+and Banglalink, in the *Smart Cities, Mobility & IoT* category. Its SMS Safety Net
+runs on Applink: SMS, OTP and Subscription. See
 [Meridian_Concept_Document.md](Meridian_Concept_Document.md) for the full pitch.
 
 ---
