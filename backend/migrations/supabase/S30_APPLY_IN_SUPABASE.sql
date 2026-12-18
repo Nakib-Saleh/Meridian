@@ -449,7 +449,7 @@ notify pgrst, 'reload schema';
 
 -- record 20261124080400__news_crime_incidents as applied
 insert into public.schema_migrations (version, name, checksum, applied_by)
-values ('20261124080400', 'news_crime_incidents', '2d4a60abdfbdcfbce6ee6c604090e1fe306e475be37ceb66baf21efcd6559e20', 'manual')
+values ('20261124080400', 'news_crime_incidents', '68b54f1aef576fc7e0665b85f7fe03b2012242ba7b684432b6ad8c23ca85ef69', 'manual')
 on conflict (version) do update
     set checksum = excluded.checksum,
         applied_at = now(),

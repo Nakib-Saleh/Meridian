@@ -137,11 +137,11 @@ a handset; every number on it was read off the live system.
   <tr>
     <td width="33%" align="center"><img src="docs/demo/24-never-accuses.gif" alt="The photo with detected people boxed and a neutral one-sentence description" width="100%"><br><sub><b>It describes, it never accuses</b><br>Visible cues, not a crime label</sub></td>
   </tr>
-  <tr>
-  </tr>
 </table>
 
-<sub>19 clips in [docs/demo/](docs/demo/), in the order the film plays them · 360 px, 8 fps, about 12 MB in all.</sub>
+After a report, the Casework Agent drafts the General Diary in formal Bangla; you read it, approve it and print it. See [What it does](#what-it-does).
+
+<sub>19 clips in [docs/demo/](docs/demo/), in the order the film plays them · 360 px, 8 fps, about 8.5 MB in all.</sub>
 
 ---
 

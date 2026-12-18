@@ -333,7 +333,7 @@ alter table public.journeys enable row level security;
 
 -- record 20261124083000__journeys as applied
 insert into public.schema_migrations (version, name, checksum, applied_by)
-values ('20261124083000', 'journeys', '7a0a9f0c7e45787e32f6ecb54c59cd450be16f716190a335355415f98cc921f8', 'manual')
+values ('20261124083000', 'journeys', 'adf2bd0b81d53916d6d1f7c59a7ceab228a0ecd3157e854617ae29da1347589b', 'manual')
 on conflict (version) do update
     set checksum = excluded.checksum,
         applied_at = now(),

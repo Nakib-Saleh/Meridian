@@ -290,7 +290,7 @@ grant execute on function public.withdraw_crime_report(uuid) to authenticated;
 
 -- record 20261124043300__report_trust as applied
 insert into public.schema_migrations (version, name, checksum, applied_by)
-values ('20261124043300', 'report_trust', '79d53b01b1bf3f201f98a9ecc5c56408e27ae5459d557fb0543f3b7919ecb75e', 'manual')
+values ('20261124043300', 'report_trust', 'f7036f133a6d4d378e070d586ec72af15cec3d98d5462ce20b8d59a070fc1ad1', 'manual')
 on conflict (version) do update
     set checksum = excluded.checksum,
         applied_at = now(),
@@ -617,7 +617,7 @@ alter table public.community_clusters enable row level security;
 
 -- record 20261124043400__community_clusters as applied
 insert into public.schema_migrations (version, name, checksum, applied_by)
-values ('20261124043400', 'community_clusters', '4122d1a6800d3451bc51317bd14a4ec107e6a20ef2fad2097a552871036c5e97', 'manual')
+values ('20261124043400', 'community_clusters', 'b10ef61fa26f31f5f837244f28512c1dab146f0c3d3f204c7651151569e8e1e0', 'manual')
 on conflict (version) do update
     set checksum = excluded.checksum,
         applied_at = now(),

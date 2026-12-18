@@ -1,12 +1,10 @@
 name: CI
 
-# Runs on every push and pull request to main.
+# Run by hand from the Actions tab. The backend job needs the full requirements
+# (torch, ultralytics, mediapipe), so it is not run on every push.
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
