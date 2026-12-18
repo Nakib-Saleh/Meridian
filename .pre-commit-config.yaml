@@ -10,8 +10,8 @@
 # minutes later. For a relay team that matters more than usual: a red trunk
 # costs your partner their whole window, not just your own time.
 #
-# Bypass with `git commit --no-verify` only when you have a reason you would
-# write down in PROGRESS.md.
+# Bypass with `git commit --no-verify` only when you have a reason you could
+# defend in review.
 # =============================================================================
 
 repos:
@@ -80,7 +80,7 @@ repos:
 
       # Injected-code scan. Added after ~26 KB of obfuscated malware was found
       # appended to frontend/babel.config.js, present since the initial commit
-      # and executing on every Metro bundle and Jest run. See PROGRESS.md.
+      # and executing on every Metro bundle and Jest run.
       - id: scan-injection
         name: scan for injected/obfuscated code
         entry: bash scripts/scan-injection.sh --quiet

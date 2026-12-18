@@ -1,7 +1,6 @@
 name: CI
 
-# The five jobs from IMPLEMENTATION_PLAN.md §3.5. Three check code; two enforce
-# the relay protocol itself.
+# Runs on every push and pull request to main.
 
 on:
   push:
@@ -124,7 +123,7 @@ jobs:
         run: npx jest --passWithNoTests --ci --silent
 
   # ==========================================================================
-  # 3. invariants — IMPLEMENTATION_PLAN.md §4
+  # 3. invariants
   # ==========================================================================
   # Separated from `backend` on purpose: when this job is the one that is red,
   # an ethical constraint has been violated, not a type annotation. That should
@@ -243,33 +242,3 @@ jobs:
           # NOTE: backend/migrations/supabase/*.sql is deliberately exempt — it
           # is the idempotent pre-S02 bootstrap and is meant to be re-runnable.
           # That exemption ends when ADR 0004 lands the real runner in S02.
-
-  # ==========================================================================
-  # 5. handoff-log — relay Rule 3
-  # ==========================================================================
-  # Your partner's agent has no memory of your session. PROGRESS.md is that
-  # memory, so an unlogged push is an incomplete push.
-  handoff-log:
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Require a PROGRESS.md update
-        run: |
-          BASE="origin/${{ github.base_ref }}"
-          if git diff --name-only "$BASE"...HEAD | grep -qx 'PROGRESS.md'; then
-            echo "PROGRESS.md updated."
-            exit 0
-          fi
-          echo "::error title=Missing handoff log::This PR does not touch PROGRESS.md."
-          echo ""
-          echo "Relay Rule 3 (IMPLEMENTATION_PLAN.md §2.2): a push without a"
-          echo "handoff-log entry is an incomplete push. Add a new entry at the"
-          echo "top of the log and overwrite the CURRENT STATE block."
-          echo ""
-          echo "Docs-only or hotfix PR? Add the 'skip-handoff-log' label."
-          exit 1
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-handoff-log') }}

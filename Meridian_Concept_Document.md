@@ -225,15 +225,19 @@ These constraints are design requirements, not afterthoughts.
 
 | Dates | Deliverable |
 |---|---|
-| Nov 23 | Ingestion pipeline for newspaper and social media sources; corpus collection |
-| Nov 23 | Geolocation Agent and Bangla landmark gazetteer *(highest technical risk)* |
-| Nov 23 | Live Risk Agent, Rumour Guard, Risk Scoring Engine with decay |
-| Nov 24 | Safety-weighted routing over the risk surface; map interface; explanation generation |
-| Nov 24 | Casework Agent for General Diary drafting; demo build; submission |
+| Nov 23 | Ingestion pipeline for newspaper and social media sources; Geolocation Agent and Bangla landmark gazetteer *(highest technical risk)* |
+| Nov 23–24 | Live Risk Agent, Rumour Guard, Risk Scoring Engine with decay; safety-weighted routing; map interface |
+| Nov 24–25 | Casework Agent for General Diary drafting; Journey Guardian |
+| Nov 26–27 | SMS Safety Net on Applink: SMS, OTP and Subscription |
+| Nov 30 | Submission: proposal, repository, demo video |
 
-**Deferred to roadmap:** Chronic Risk Agent (archive mining at scale), Journey Guardian, crowd verification loop.
+**Deferred to roadmap:** Chronic Risk Agent (archive mining at scale), crowd verification loop.
 
-### Submission (30 November 2026)
+### Enhancement sprint (6–16 December 2026)
+
+One paid SMS plan for everyone, fixes from live testing, the web version, and a production-ready Applink app.
+
+### Grand Finale
 
 Live demonstration, impact presentation, judges' Q&A.
 

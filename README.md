@@ -269,10 +269,6 @@ So the **server** holds the deadline, not the phone:
   your guardian gets an email naming where you started from and when.
 - A journey survives the app being killed and is waiting when you come back.
 
-[JOURNEY_GUARDIAN.md](JOURNEY_GUARDIAN.md) is the design; walkthroughs
-[JG1](docs/walkthroughs/JG1.md), [JG2](docs/walkthroughs/JG2.md) and
-[JG3](docs/walkthroughs/JG3.md) are the signed-off device runs.
-
 ### 7. The General Diary, and where we stop
 
 Meridian drafts one formal-Bangla narrative, lays it out on the official DMP form
@@ -320,19 +316,19 @@ the screen says that too.
                                            SMTP · Expo Push → FCM
 ```
 
-**Two data planes, and the line between them** ([ADR 0001](docs/adr/0001-data-plane.md)):
+**Two data planes, and the line between them:**
 
 | Plane | Carries | Guarded by |
 |---|---|---|
 | **Supabase-direct** | User-owned CRUD — your profile, your contacts, your hot words, your reports | Row Level Security on `auth.uid()` |
 | **FastAPI** | Anything that is arithmetic with one correct implementation (risk decay, routing, scoring), anything needing a secret (LLM keys, SMTP, service role), anything acting on behalf of the system (agents, escalation) | Supabase-issued JWT, verified server-side |
 
-**Supabase Auth is the only identity provider** ([ADR 0002](docs/adr/0002-auth.md)).
+**Supabase Auth is the only identity provider.**
 The backend verifies tokens and cannot issue them. There is **no `/auth` router and
 there must not be one** — the one that existed returned a signed, accepted token for
 any email posted to it, and that is recorded as a closed defect rather than quietly
 deleted. One identity (`auth.users`) with `profiles` for display; the `public.users`
-mirror is gone ([ADR 0003](docs/adr/0003-user-table-collapse.md)).
+mirror is gone.
 
 **Deliberately absent, because each would mislead rather than help:**
 
@@ -340,8 +336,7 @@ mirror is gone ([ADR 0003](docs/adr/0003-user-table-collapse.md)).
   second, divergent source of truth, and `SCHEMA.sql` targets Supabase's
   `auth.users` and `storage` schemas that a bare `postgres` image does not have.
 - **No local vision weights.** The ~700 MB of YOLOv9c and CLIP weights this project
-  once downloaded are gone; nothing loads local weights any more
-  ([ADR 0006](docs/adr/0006-d07-vision-pipeline.md)).
+  once downloaded are gone; nothing loads local weights any more.
 - **No `/voice/analyze` endpoint.** Hot-word matching happens **on the device**.
   An endpoint for it would mean uploading audio, which is the thing the privacy
   bar exists to prevent.
@@ -445,15 +440,11 @@ Meridian/
 │
 ├── docs/
 │   ├── RUNNING.md           ← start here to run it
-│   ├── adr/                 seven accepted decision records
-│   ├── walkthroughs/        per-sprint device runs, signed off or not
 │   └── reference/           GD formats, the DMP form
 │
 ├── scripts/                 run.ps1 · run.sh · check.sh · seed.sh · smoke.sh
 │                            test.sh · scan-injection.sh
-├── docker-compose.yml       api · worker · redis (+ osrm, expo profiles)
-├── PROGRESS.md              the relay handoff log — read this first
-└── IMPLEMENTATION_PLAN.md   sprints, the relay rules, and the defect ledger
+└── docker-compose.yml       api · worker · redis (+ osrm, expo profiles)
 ```
 
 ---
@@ -533,7 +524,6 @@ send rejected per-device as `MismatchSenderId`, silently, at send time.
 **builds** instead of aborting the prebuild — and warns once per process that this
 build has no remote push. Guardian zone alerts are *local* notifications and are
 unaffected; what is lost is Journey Guardian's "told if you did not arrive".
-Setup is [docs/walkthroughs/B6a.md](docs/walkthroughs/B6a.md) §A.
 
 ### Not deployed yet
 
@@ -573,7 +563,7 @@ goes near it.
 Postgres with PostGIS on Supabase, **shared between developers' machines** — which
 is why the rules below are strict.
 
-**Forward-only hand-written SQL, not Alembic** ([ADR 0004](docs/adr/0004-migrations.md)).
+**Forward-only hand-written SQL, not Alembic.**
 `alembic` was listed in `requirements.txt` and never used; there is no
 `alembic.ini` and nothing imports it.
 
@@ -645,10 +635,8 @@ test's path lookup is the same code in both environments.
 > suite still counts it.** That is a rule here, not an observation — it has come
 > true twice.
 
-CI (`.github/workflows/ci.yml`) runs seven jobs: `backend`, `frontend`,
-`invariants`, `contract-drift`, `supply-chain`, `migrations-guard`, and
-`handoff-log` — the last of which rejects any PR to `main` that does not update
-`PROGRESS.md`.
+CI (`.github/workflows/ci.yml`) runs six jobs: `backend`, `frontend`,
+`invariants`, `contract-drift`, `supply-chain` and `migrations-guard`.
 
 ---
 
@@ -714,24 +702,6 @@ Honest gaps, recorded rather than hidden:
 
 ---
 
-## Decision records
-
-Seven accepted ADRs in [docs/adr/](docs/adr/). Several were written
-*retrospectively*, to ratify a rule the code had already settled on and to name
-the one place it was contradicted.
-
-| | |
-|---|---|
-| [0001](docs/adr/0001-data-plane.md) | Two data planes, and the line between them |
-| [0002](docs/adr/0002-auth.md) | Supabase is the identity provider; the backend only verifies |
-| [0003](docs/adr/0003-user-table-collapse.md) | One identity: `auth.users`, with `profiles` for display |
-| [0004](docs/adr/0004-migrations.md) | Forward-only hand-written SQL, and why not Alembic |
-| [0005](docs/adr/0005-submission-reordering.md) | Reordering the plan for the submission |
-| [0006](docs/adr/0006-d07-vision-pipeline.md) | D07: crime detection from an image — cues, not categories |
-| [0007](docs/adr/0007-d08-casework-gd.md) | D08: the General Diary, and the hand-off we do not automate |
-
----
-
 ## Project status
 
 **The development phase is complete for this round.** Both developers' work is
@@ -753,25 +723,17 @@ on a device. D10 is hardening only.
   happens.
 - **Calibrate the Guardian thresholds** on the demo handset and record the numbers.
 
-[PROGRESS.md](PROGRESS.md) is authoritative on all of this; its `CURRENT STATE`
-block is the answer to "where is this project right now", and it is a snapshot
-that gets overwritten, not a history. [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
-holds the sprint specifications and the defect ledger.
-
 ---
 
 ## How we work
 
-Three developers, non-overlapping hours, **one writer at a time**. Four rules, in
-full in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) §2 and §3:
+Three developers, non-overlapping hours, **one writer at a time**. Three rules:
 
 1. **One writer at a time. The trunk is a baton.** If you do not hold it, you do
    not touch the repo — not a typo fix, not a dependency bump.
 2. **Every push is a working prototype.** Not "compiles" — *runs*, on a device,
    doing what the sprint promised.
-3. **The handoff log is part of the push.** No `PROGRESS.md` entry, no push. CI
-   enforces it.
-4. **Stub-first.** Every contract ships a working stub before the real
+3. **Stub-first.** Every contract ships a working stub before the real
    implementation.
 
 And one convention that matters more than it sounds: **record what you deliberately
