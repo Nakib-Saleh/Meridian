@@ -55,7 +55,7 @@ and Banglalink, in the *Smart Cities, Mobility & IoT* category. See
 
 ### [⬇&nbsp; Download Meridian for Android](https://meridian-backend.duckdns.org/download/meridian.apk)
 
-<sub><b>APK · 122 MB · Android</b> — no Play Store, no account, no device registration</sub>
+<sub><b>APK · 68 MB · Android</b> — no Play Store, no account, no device registration</sub>
 
 </div>
 
@@ -153,12 +153,12 @@ a handset; every number on it was read off the live system.
 - [Technology](#technology)
 - [Repository layout](#repository-layout)
 - [Running it](#running-it)
+- [Deployment](#deployment)
 - [Configuration](#configuration)
 - [Database and migrations](#database-and-migrations)
 - [Testing and quality gates](#testing-and-quality-gates)
 - [The agent fleet](#the-agent-fleet)
 - [Privacy, and the limits we state out loud](#privacy-and-the-limits-we-state-out-loud)
-- [Decision records](#decision-records)
 - [Project status](#project-status)
 - [How we work](#how-we-work)
 - [Licensing](#licensing)
@@ -525,13 +525,65 @@ send rejected per-device as `MismatchSenderId`, silently, at send time.
 build has no remote push. Guardian zone alerts are *local* notifications and are
 unaffected; what is lost is Journey Guardian's "told if you did not arrive".
 
-### Not deployed yet
+---
 
-There are three deployables and no deployment: the **Expo/React Native app**, the
-**FastAPI + Celery + Redis stack**, and the **OSRM graph** (~1 GB of preprocessed
-Bangladesh OSM data). Nothing is published to Google Play or the App Store, and
-publishing is out of scope. Hosting is an open question — see
-[Project status](#project-status).
+## Deployment
+
+Everything is live. Nothing goes through an app store: a judge anywhere can reach
+Meridian from their own phone or browser.
+
+| Piece | Runs on | Address |
+|---|---|---|
+| **Android app** | APK served by the backend | [meridian-backend.duckdns.org/download/meridian.apk](https://meridian-backend.duckdns.org/download/meridian.apk) |
+| **Web app** | Vercel | [meridian-indol-alpha.vercel.app](https://meridian-indol-alpha.vercel.app) |
+| **API and agents** | VPS, Docker Compose | [meridian-backend.duckdns.org](https://meridian-backend.duckdns.org/health) (`/health`) |
+| **Database, auth, storage** | Supabase | — |
+
+### Backend
+
+`docker-compose.contabo.yml` runs four containers: `api` (FastAPI), `worker`
+(Celery worker and beat, which is where the agents run), `redis`, and `osrm` with
+the Bangladesh road graph. The server is shared with other services, so the stack
+is fenced in:
+
+- The API listens on `127.0.0.1:8010` only. The host's Caddy terminates HTTPS for
+  `meridian-backend.duckdns.org` and proxies to it; Redis and OSRM publish nothing.
+- Every container has a memory cap, so Meridian cannot starve its neighbours.
+- The project name is fixed to `meridian`, so no container, network or volume can
+  collide with anything else on the host.
+
+This server's IP address is the one allow-listed with **Applink**, so SMS, OTP and
+subscription calls go out from here and Applink's callbacks (incoming SMS and
+subscription changes) arrive here.
+
+To update it, from `/opt/meridian` on the server:
+
+```bash
+docker compose -f docker-compose.contabo.yml up -d --build
+```
+
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) covers the rest: ordering and hardening a
+server, the hostname and HTTPS, the production environment, shipping the OSRM
+graph, and checking it all from outside. It is written for a dedicated server
+(`docker-compose.prod.yml`, with its own Caddy container); the Contabo file is the
+same stack adapted to a shared host.
+
+### Web app
+
+Vercel builds `frontend/` with `npx expo export -p web`. `frontend/vercel.json`
+holds the build command, the single-page rewrite and the security headers. To host
+it on the VPS instead, `deploy/web/deploy.sh` publishes the same build behind the
+host's Caddy, with an atomic switch between releases and one-command rollback.
+
+### Android app
+
+```bash
+frontend/scripts/build-apk.sh --publish
+```
+
+builds a signed release APK and replaces the file behind the download link, so the
+link always serves the newest build. The API address is compiled into the app,
+which is why the APK works with no setup.
 
 ---
 
@@ -715,9 +767,6 @@ on a device. D10 is hardening only.
 
 **Open, and tracked:**
 
-- **Deployment.** Not started, and deliberately *not* via an app store — the goal
-  is that a judge anywhere can reach it from their own phone. A hosted backend plus
-  a downloadable APK is the likely shape; the OSRM graph is the awkward piece.
 - **Sign off the four `PROPOSED` retention windows.**
 - **Fix `com.Meridian.app` → `com.meridian.app`** before any store submission ever
   happens.
